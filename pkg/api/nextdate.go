@@ -7,12 +7,12 @@ import (
 )
 
 func nextDayHandler(w http.ResponseWriter, r *http.Request) {
-	// Получаем параметры из запроса
+
 	nowStr := r.FormValue("now")
 	date := r.FormValue("date")
 	repeat := r.FormValue("repeat")
 
-	// Определяем now (текущее время или из параметра)
+
 	var now time.Time
 	var err error
 
@@ -21,18 +21,17 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		now, err = time.Parse(DateFormat, nowStr)
 		if err != nil {
-			http.Error(w, "Invalid now format", http.StatusBadRequest)
-			return
-		}
+    http.Error(w, err.Error(), http.StatusBadRequest)
+    return
+}
 	}
 
-	// Вызываем функцию NextDate из пакета scheduler
+
 	nextDate, err := scheduler.NextDate(now, date, repeat)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
+    http.Error(w, err.Error(), http.StatusBadRequest)
+    return
+}
 
-	// Возвращаем результат
 	w.Write([]byte(nextDate))
 }
